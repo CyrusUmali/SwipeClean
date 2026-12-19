@@ -32,30 +32,30 @@ Future<void> main() async {
   FlutterNativeSplash.remove(); // splash goes away once the app is drawn
 }
 
-
 class SwipeCleanApp extends StatelessWidget {
   const SwipeCleanApp({super.key, required this.store});
   final AppStore store;
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
-        listenable: store,
-        builder: (context, _) => MaterialApp(
-          title: 'SwipeClean',
-          debugShowCheckedModeBanner: false,
-          theme: buildTheme(store, Brightness.light),
-          darkTheme: buildTheme(store, Brightness.dark),
-          themeMode: store.mode.material,
-          home: HomePage(store: store),
-        ),
-      );
+    listenable: store,
+    builder: (context, _) => MaterialApp(
+      title: 'SwipeClean',
+      debugShowCheckedModeBanner: false,
+      theme: buildTheme(store, Brightness.light),
+      darkTheme: buildTheme(store, Brightness.dark),
+      themeMode: store.mode.material,
+      home: HomePage(store: store),
+    ),
+  );
 }
 
 class Decision {
   Decision(this.asset, this.action, this.wasLater);
   final AssetEntity asset;
   final SwipeAction action;
-  final bool wasLater; // it was already parked in "Sort later" before this swipe
+  final bool
+  wasLater; // it was already parked in "Sort later" before this swipe
 }
 
 class HomePage extends StatefulWidget {
@@ -244,7 +244,9 @@ class _HomePageState extends State<HomePage> {
     try {
       for (var i = 0; i < ids.length; i += 200) {
         final end = i + 200 > ids.length ? ids.length : i + 200;
-        deleted.addAll(await PhotoManager.editor.deleteWithIds(ids.sublist(i, end)));
+        deleted.addAll(
+          await PhotoManager.editor.deleteWithIds(ids.sublist(i, end)),
+        );
       }
     } catch (e) {
       _toast('Delete failed: $e');
@@ -271,9 +273,13 @@ class _HomePageState extends State<HomePage> {
     final bytes = deleted.fold<int>(0, (n, id) => n + (sizes[id] ?? 0));
     store.recordDeleted(deleted.length, bytes);
 
-    final note = StringBuffer('Deleted ${deleted.length} item${deleted.length == 1 ? '' : 's'}.');
-    if (store.recoveryOn && backedUp > 0) note.write(' Recoverable for 7 days.');
-    if (notBackedUp > 0) note.write(' $notBackedUp too large or unreadable to back up.');
+    final note = StringBuffer(
+      'Deleted ${deleted.length} item${deleted.length == 1 ? '' : 's'}.',
+    );
+    if (store.recoveryOn && backedUp > 0)
+      note.write(' Recoverable for 7 days.');
+    if (notBackedUp > 0)
+      note.write(' $notBackedUp too large or unreadable to back up.');
     _toast(
       note.toString(),
       actionLabel: store.recoveryOn && backedUp > 0 ? 'View' : null,
@@ -285,8 +291,10 @@ class _HomePageState extends State<HomePage> {
   Future<void> _openFilter() async {
     final result = await Navigator.of(context).push<PhotoFilter>(
       MaterialPageRoute(
-          fullscreenDialog: true,
-          builder: (_) => FilterPage(initial: _filter, laterCount: store.later.length)),
+        fullscreenDialog: true,
+        builder: (_) =>
+            FilterPage(initial: _filter, laterCount: store.later.length),
+      ),
     );
     if (result != null) {
       setState(() => _filter = result);
@@ -295,7 +303,10 @@ class _HomePageState extends State<HomePage> {
   }
 
   /// Moves chosen items into Trash and counts them as cleared.
-  void _moveToTrash(List<AssetEntity> items, {List<AssetEntity> keep = const []}) {
+  void _moveToTrash(
+    List<AssetEntity> items, {
+    List<AssetEntity> keep = const [],
+  }) {
     final trashed = {for (final a in _trash) a.id};
     var added = 0;
     setState(() {
@@ -317,8 +328,12 @@ class _HomePageState extends State<HomePage> {
     setState(() => _toolsOpen = false);
     final result = await Navigator.of(context).push<DupResult>(
       MaterialPageRoute(
-          builder: (_) => DuplicatesPage(
-              assets: _deckPhotos, store: store, scope: _filter.label)),
+        builder: (_) => DuplicatesPage(
+          assets: _deckPhotos,
+          store: store,
+          scope: _filter.label,
+        ),
+      ),
     );
     if (result == null || !mounted) return;
     _moveToTrash(result.delete, keep: result.keep);
@@ -329,8 +344,12 @@ class _HomePageState extends State<HomePage> {
     setState(() => _toolsOpen = false);
     final result = await Navigator.of(context).push<List<AssetEntity>>(
       MaterialPageRoute(
-          builder: (_) => QualityPage(
-              assets: _deckPhotos, store: store, scope: _filter.label)),
+        builder: (_) => QualityPage(
+          assets: _deckPhotos,
+          store: store,
+          scope: _filter.label,
+        ),
+      ),
     );
     if (result == null || !mounted) return;
     _moveToTrash(result);
@@ -367,36 +386,47 @@ class _HomePageState extends State<HomePage> {
       // _filter.order != SortOrder.newest;
       _filter.order != SortOrder.random;
 
-  void _openReview() => Navigator.of(context).push(MaterialPageRoute(
-        builder: (_) => ReviewPage(
-          marked: _marked,
-          recoveryOn: store.recoveryOn,
-          onRestore: _restore,
-          onDelete: _deleteMarked,
-        ),
-      ));
+  void _openReview() => Navigator.of(context).push(
+    MaterialPageRoute(
+      builder: (_) => ReviewPage(
+        marked: _marked,
+        recoveryOn: store.recoveryOn,
+        onRestore: _restore,
+        onDelete: _deleteMarked,
+      ),
+    ),
+  );
 
-  void _openRecovery() => Navigator.of(context)
-      .push(MaterialPageRoute(builder: (_) => RecoveryPage(store: store)));
+  void _openRecovery() => Navigator.of(
+    context,
+  ).push(MaterialPageRoute(builder: (_) => RecoveryPage(store: store)));
 
-  void _openStats() => Navigator.of(context)
-      .push(MaterialPageRoute(builder: (_) => StatsPage(store: store)));
+  void _openStats() => Navigator.of(
+    context,
+  ).push(MaterialPageRoute(builder: (_) => StatsPage(store: store)));
 
-  void _openSettings() => Navigator.of(context).push(MaterialPageRoute(
-        builder: (_) => SettingsPage(
-            store: store, onShowKeptAgain: () => setState(() {})),
-      ));
+  void _openSettings() => Navigator.of(context).push(
+    MaterialPageRoute(
+      builder: (_) =>
+          SettingsPage(store: store, onShowKeptAgain: () => setState(() {})),
+    ),
+  );
 
   void _toast(String msg, {String? actionLabel, VoidCallback? onAction}) {
     if (!mounted) return;
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(
-        content: Text(msg),
-        action: actionLabel == null
-            ? null
-            : SnackBarAction(label: actionLabel, onPressed: onAction ?? () {}),
-      ));
+      ..showSnackBar(
+        SnackBar(
+          content: Text(msg),
+          action: actionLabel == null
+              ? null
+              : SnackBarAction(
+                  label: actionLabel,
+                  onPressed: onAction ?? () {},
+                ),
+        ),
+      );
   }
 
   @override
@@ -427,7 +457,9 @@ class _HomePageState extends State<HomePage> {
                           await PhotoManager.presentLimited();
                           _reload();
                         },
-                        child: const Text('Limited access. Tap to choose more photos.'),
+                        child: const Text(
+                          'Limited access. Tap to choose more photos.',
+                        ),
                       ),
                     _statusRow(),
                     AnimatedSize(
@@ -438,7 +470,11 @@ class _HomePageState extends State<HomePage> {
                           ? _toolsPanel(photoCount)
                           : const SizedBox(width: double.infinity),
                     ),
-                    _captionBar(current, canUndo: _undoStack.isNotEmpty, canLater: canAct),
+                    _captionBar(
+                      current,
+                      canUndo: _undoStack.isNotEmpty,
+                      canLater: canAct,
+                    ),
                     Expanded(child: _deckArea(current, next)),
                     _actionBar(canAct),
                   ],
@@ -455,7 +491,8 @@ class _HomePageState extends State<HomePage> {
   Widget _header(int left) {
     final p = AppPalette.of(context);
     final scheme = Theme.of(context).colorScheme;
-    final scope = '${_filter.label} · ${_loading ? '…' : left} left'
+    final scope =
+        '${_filter.label} · ${_loading ? '…' : left} left'
         '${_filter.range != null && !_filter.laterOnly ? ' · dated' : ''}';
     return Container(
       decoration: BoxDecoration(
@@ -470,21 +507,29 @@ class _HomePageState extends State<HomePage> {
             children: [
               Row(
                 children: [
-          Container(
-  width: 48,
-  height: 48, 
-  child: ClipRRect(
-    borderRadius: BorderRadius.circular(4),
-    child: Padding(
-      padding: const EdgeInsets.all(3),
-      child: Image.asset('assets/splash/logo.png', fit: BoxFit.contain),
-    ),
-  ),
-),
+                  Container(
+                    width: 48,
+                    height: 48,
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(4),
+                      child: Padding(
+                        padding: const EdgeInsets.all(3),
+                        child: Image.asset(
+                          'assets/logo.png',
+                          fit: BoxFit.contain,
+                        ),
+                      ),
+                    ),
+                  ),
                   const SizedBox(width: 10),
                   const Expanded(
-                    child: Text('SwipeClean',
-                        style: TextStyle(fontSize: 21, fontWeight: FontWeight.w800)),
+                    child: Text(
+                      'SwipeClean',
+                      style: TextStyle(
+                        fontSize: 21,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
                   ),
                   SquareIconButton(
                     icon: AppIcons.settings,
@@ -497,23 +542,27 @@ class _HomePageState extends State<HomePage> {
               Row(
                 children: [
                   NavPill(
-                      label: 'Filter',
-                      icon: AppIcons.filter,
-                      active: _isFiltered,
-                      onTap: _openFilter),
+                    label: 'Filter',
+                    icon: AppIcons.filter,
+                    active: _isFiltered,
+                    onTap: _openFilter,
+                  ),
                   const SizedBox(width: 4),
                   NavPill(
-                      label: 'Trash',
-                      icon: AppIcons.trash,
-                      badge: _trash.isEmpty ? null : '${_trash.length}',
-                      onTap: _openReview),
+                    label: 'Trash',
+                    icon: AppIcons.trash,
+                    badge: _trash.isEmpty ? null : '${_trash.length}',
+                    onTap: _openReview,
+                  ),
                   const SizedBox(width: 10),
                   Expanded(
-                    child: Text(scope.toUpperCase(),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        textAlign: TextAlign.end,
-                        style: mono(size: 10.5, color: p.muted, spacing: 0.8)),
+                    child: Text(
+                      scope.toUpperCase(),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      textAlign: TextAlign.end,
+                      style: mono(size: 10.5, color: p.muted, spacing: 0.8),
+                    ),
                   ),
                 ],
               ),
@@ -543,14 +592,26 @@ class _HomePageState extends State<HomePage> {
                 children: [
                   Row(
                     children: [
-                      Text('TODAY ${store.todayCount}/${store.goal}',
-                          style: mono(size: 11, weight: FontWeight.w700, color: p.ink)),
+                      Text(
+                        'TODAY ${store.todayCount}/${store.goal}',
+                        style: mono(
+                          size: 11,
+                          weight: FontWeight.w700,
+                          color: p.ink,
+                        ),
+                      ),
                       if (store.streak > 0) ...[
                         const SizedBox(width: 10),
                         Icon(AppIcons.streak, size: 15, color: scheme.primary),
                         const SizedBox(width: 2),
-                        Text('${store.streak}',
-                            style: mono(size: 11, weight: FontWeight.w700, color: scheme.primary)),
+                        Text(
+                          '${store.streak}',
+                          style: mono(
+                            size: 11,
+                            weight: FontWeight.w700,
+                            color: scheme.primary,
+                          ),
+                        ),
                       ],
                       const Spacer(),
                       Icon(AppIcons.stats, size: 15, color: p.muted),
@@ -584,8 +645,11 @@ class _HomePageState extends State<HomePage> {
             trailing: AnimatedRotation(
               turns: _toolsOpen ? 0.5 : 0,
               duration: const Duration(milliseconds: 200),
-              child: Icon(AppIcons.chevron, size: 18,
-                  color: _toolsOpen ? const Color(0xFF1F1B16) : p.ink),
+              child: Icon(
+                AppIcons.chevron,
+                size: 18,
+                color: _toolsOpen ? const Color(0xFF1F1B16) : p.ink,
+              ),
             ),
             onPressed: () => setState(() => _toolsOpen = !_toolsOpen),
           ),
@@ -596,8 +660,14 @@ class _HomePageState extends State<HomePage> {
 
   Widget _toolsPanel(int photoCount) {
     final p = AppPalette.of(context);
-    Widget tile(IconData icon, String title, String sub, Color tint, Color line,
-        VoidCallback? onTap) {
+    Widget tile(
+      IconData icon,
+      String title,
+      String sub,
+      Color tint,
+      Color line,
+      VoidCallback? onTap,
+    ) {
       return Expanded(
         child: Opacity(
           opacity: onTap == null ? 0.4 : 1,
@@ -611,11 +681,18 @@ class _HomePageState extends State<HomePage> {
               children: [
                 Icon(icon, size: 24, color: line),
                 const SizedBox(height: 8),
-                Text(title,
-                    style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
+                Text(
+                  title,
+                  style: const TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
                 const SizedBox(height: 2),
-                Text(sub.toUpperCase(),
-                    style: mono(size: 9.5, color: p.muted, spacing: 0.6)),
+                Text(
+                  sub.toUpperCase(),
+                  style: mono(size: 9.5, color: p.muted, spacing: 0.6),
+                ),
               ],
             ),
           ),
@@ -630,12 +707,23 @@ class _HomePageState extends State<HomePage> {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            tile(AppIcons.duplicates, 'Find duplicates', 'Group look-alikes',
-                p.orangeTint, scheme.primary,
-                _loading || photoCount < 2 ? null : _openDuplicates),
+            tile(
+              AppIcons.duplicates,
+              'Find duplicates',
+              'Group look-alikes',
+              p.orangeTint,
+              scheme.primary,
+              _loading || photoCount < 2 ? null : _openDuplicates,
+            ),
             const SizedBox(width: 10),
-            tile(AppIcons.blurry, 'Find blurry', 'Out of focus / dark',
-                p.greenTint, p.green, _loading || photoCount < 1 ? null : _openQuality),
+            tile(
+              AppIcons.blurry,
+              'Find blurry',
+              'Out of focus / dark',
+              p.greenTint,
+              p.green,
+              _loading || photoCount < 1 ? null : _openQuality,
+            ),
           ],
         ),
       ),
@@ -643,31 +731,39 @@ class _HomePageState extends State<HomePage> {
   }
 
   // ---- Undo (left end) · date (centre) · Later (right end) ----
-  Widget _captionBar(AssetEntity? current,
-      {required bool canUndo, required bool canLater}) {
+  Widget _captionBar(
+    AssetEntity? current, {
+    required bool canUndo,
+    required bool canLater,
+  }) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 10),
       child: Row(
         children: [
           MiniButton(
-              label: 'Undo',
-              icon: AppIcons.undo,
-              onPressed: canUndo ? _undo : null),
+            label: 'Undo',
+            icon: AppIcons.undo,
+            onPressed: canUndo ? _undo : null,
+          ),
           Expanded(
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 8),
               child: Center(
                 child: current == null
                     ? const SizedBox.shrink()
-                    : MediaCaption(key: ValueKey('cap-${current.id}'), asset: current),
+                    : MediaCaption(
+                        key: ValueKey('cap-${current.id}'),
+                        asset: current,
+                      ),
               ),
             ),
           ),
           MiniButton(
-              label: 'Later',
-              icon: AppIcons.later,
-              color: kLaterColor,
-              onPressed: canLater ? () => _swipeTop(SwipeAction.later) : null),
+            label: 'Later',
+            icon: AppIcons.later,
+            color: kLaterColor,
+            onPressed: canLater ? () => _swipeTop(SwipeAction.later) : null,
+          ),
         ],
       ),
     );
@@ -680,147 +776,159 @@ class _HomePageState extends State<HomePage> {
       child: _loading
           ? const Center(child: CircularProgressIndicator())
           : current == null
-              ? Center(
-                  child: Padding(
-                    padding: const EdgeInsets.only(left: 5, top: 5),
-                    child: BrutalBox(
-                      tag: 'All clear',
-                      padding: const EdgeInsets.fromLTRB(22, 26, 22, 22),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const IconBadge(AppIcons.check),
-                          const SizedBox(height: 16),
-                          Text(
-                            _filter.laterOnly
-                                ? 'Nothing parked for later'
-                                : 'Nothing left here',
-                            style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800),
-                          ),
-                          const SizedBox(height: 6),
-                          Text(
-                            _filter.laterOnly
-                                ? 'Your Sort later pile is empty.'
-                                : 'Try another folder or date range.',
-                            textAlign: TextAlign.center,
-                            style: TextStyle(color: p.muted, fontSize: 15),
-                          ),
-                          const SizedBox(height: 18),
-                          BrutalButton(
-                              label: 'Change filter',
-                              icon: AppIcons.filter,
-                              height: 46,
-                              onPressed: _openFilter),
-                        ],
+          ? Center(
+              child: Padding(
+                padding: const EdgeInsets.only(left: 5, top: 5),
+                child: BrutalBox(
+                  tag: 'All clear',
+                  padding: const EdgeInsets.fromLTRB(22, 26, 22, 22),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const IconBadge(AppIcons.check),
+                      const SizedBox(height: 16),
+                      Text(
+                        _filter.laterOnly
+                            ? 'Nothing parked for later'
+                            : 'Nothing left here',
+                        style: const TextStyle(
+                          fontSize: 22,
+                          fontWeight: FontWeight.w800,
+                        ),
                       ),
+                      const SizedBox(height: 6),
+                      Text(
+                        _filter.laterOnly
+                            ? 'Your Sort later pile is empty.'
+                            : 'Try another folder or date range.',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(color: p.muted, fontSize: 15),
+                      ),
+                      const SizedBox(height: 18),
+                      BrutalButton(
+                        label: 'Change filter',
+                        icon: AppIcons.filter,
+                        height: 46,
+                        onPressed: _openFilter,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            )
+          : Stack(
+              children: [
+                // Next item sits underneath so it is already loaded.
+                if (next != null)
+                  // right/bottom 5 leaves room for the card's hard shadow
+                  Positioned(
+                    left: 0,
+                    top: 0,
+                    right: 5,
+                    bottom: 5,
+                    child: PhotoView(
+                      key: ValueKey('next-${next.id}'),
+                      asset: next,
                     ),
                   ),
-                )
-              : Stack(
-                  children: [
-                    // Next item sits underneath so it is already loaded.
-                    if (next != null)
-                      // right/bottom 5 leaves room for the card's hard shadow
-                      Positioned(
-                        left: 0,
-                        top: 0,
-                        right: 5,
-                        bottom: 5,
-                        child: PhotoView(key: ValueKey('next-${next.id}'), asset: next),
-                      ),
-                    Positioned(
-                      left: 0,
-                      top: 0,
-                      right: 5,
-                      bottom: 5,
-                      child: SwipeCard(
-                        key: _cardKeys.putIfAbsent(
-                            current.id, GlobalKey<SwipeCardState>.new),
-                        asset: current,
-                        haptics: store.haptics,
-                        onTap: () => openViewer(context, current),
-                        onSwiped: (action) => _onSwiped(current, action),
-                      ),
+                Positioned(
+                  left: 0,
+                  top: 0,
+                  right: 5,
+                  bottom: 5,
+                  child: SwipeCard(
+                    key: _cardKeys.putIfAbsent(
+                      current.id,
+                      GlobalKey<SwipeCardState>.new,
                     ),
-                  ],
+                    asset: current,
+                    haptics: store.haptics,
+                    onTap: () => openViewer(context, current),
+                    onSwiped: (action) => _onSwiped(current, action),
+                  ),
                 ),
+              ],
+            ),
     );
   }
 
   // ---- Delete · Share · Keep ----
   Widget _actionBar(bool canAct) => Padding(
-        padding: const EdgeInsets.fromLTRB(16, 0, 19, 12),
-        child: Row(
-          children: [
-            Expanded(
-              child: BrutalButton(
-                label: 'Delete',
-                icon: AppIcons.delete,
-                color: kDeleteColor,
-                onPressed: canAct ? () => _swipeTop(SwipeAction.delete) : null,
-              ),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: BrutalButton(
-                key: _shareKey,
-                label: 'Share',
-                icon: AppIcons.share,
-                color: AppPalette.of(context).panel,
-                foreground: AppPalette.of(context).ink,
-                onPressed: canAct ? _shareTop : null,
-              ),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: BrutalButton(
-                label: 'Keep',
-                icon: AppIcons.keep,
-                color: kKeepColor,
-                onPressed: canAct ? () => _swipeTop(SwipeAction.keep) : null,
-              ),
-            ),
-          ],
+    padding: const EdgeInsets.fromLTRB(16, 0, 19, 12),
+    child: Row(
+      children: [
+        Expanded(
+          child: BrutalButton(
+            label: 'Delete',
+            icon: AppIcons.delete,
+            color: kDeleteColor,
+            onPressed: canAct ? () => _swipeTop(SwipeAction.delete) : null,
+          ),
         ),
-      );
+        const SizedBox(width: 10),
+        Expanded(
+          child: BrutalButton(
+            key: _shareKey,
+            label: 'Share',
+            icon: AppIcons.share,
+            color: AppPalette.of(context).panel,
+            foreground: AppPalette.of(context).ink,
+            onPressed: canAct ? _shareTop : null,
+          ),
+        ),
+        const SizedBox(width: 10),
+        Expanded(
+          child: BrutalButton(
+            label: 'Keep',
+            icon: AppIcons.keep,
+            color: kKeepColor,
+            onPressed: canAct ? () => _swipeTop(SwipeAction.keep) : null,
+          ),
+        ),
+      ],
+    ),
+  );
 
   Widget _permissionScreen() => Scaffold(
-        body: GridBackground(
-          child: Center(
-            child: Padding(
-              padding: const EdgeInsets.all(28),
-              child: BrutalBox(
-                tag: 'Access',
-                padding: const EdgeInsets.fromLTRB(24, 28, 24, 24),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const IconBadge(AppIcons.photos),
-                    const SizedBox(height: 18),
-                    const Text('Photo access needed',
-                        style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800)),
-                    const SizedBox(height: 8),
-                    const Hint(
-                        'SwipeClean reads your photos and videos on this device only. Nothing is uploaded.',
-                        align: TextAlign.center,
-                        size: 14),
-                    const SizedBox(height: 20),
-                    BrutalButton(
-                      label: _permission == PermissionState.denied
-                          ? 'Open Settings'
-                          : 'Allow access',
-                      icon: AppIcons.lock,
-                      onPressed: _permission == PermissionState.denied
-                          ? PhotoManager.openSetting
-                          : _requestPermission,
-                    ),
-                  ],
+    body: GridBackground(
+      child: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(28),
+          child: BrutalBox(
+            tag: 'Access',
+            padding: const EdgeInsets.fromLTRB(24, 28, 24, 24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const IconBadge(AppIcons.photos),
+                const SizedBox(height: 18),
+                const Text(
+                  'Photo access needed',
+                  style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800),
                 ),
-              ),
+                const SizedBox(height: 8),
+                const Hint(
+                  'SwipeClean reads your photos and videos on this device only. Nothing is uploaded.',
+                  align: TextAlign.center,
+                  size: 14,
+                ),
+                const SizedBox(height: 20),
+                BrutalButton(
+                  label: _permission == PermissionState.denied
+                      ? 'Open Settings'
+                      : 'Allow access',
+                  icon: AppIcons.lock,
+                  onPressed: _permission == PermissionState.denied
+                      ? PhotoManager.openSetting
+                      : _requestPermission,
+                ),
+              ],
             ),
           ),
         ),
-      );
+      ),
+    ),
+  );
 
   void _swipeTop(SwipeAction action) {
     final deck = _deck;
